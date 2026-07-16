@@ -4,11 +4,13 @@ export const apiClient = {
   // Helper for requests
   async request(endpoint, options = {}) {
     const isFormData = options.body instanceof FormData;
+    const token = localStorage.getItem('token');
 
     const headers = {
       // Only set JSON content-type for non-FormData bodies.
       // For FormData, the browser sets the correct multipart boundary itself.
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...options.headers,
     };
 
@@ -55,19 +57,19 @@ export const apiClient = {
   },
 
   // Now takes a real File object and sends it as multipart/form-data —
-async uploadBanner(file, token) {
+  async uploadBanner(file, token) {
     const formData = new FormData();
 
     formData.append('file', file);
 
     return this.request('/parties/upload-banner', {
-        method:'POST',
-        headers:{
-            Authorization:`Bearer ${token}`
-        },
-        body:formData
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: formData
     });
-},
+  },
 
   // Parties endpoints
   async getParties() {
@@ -95,6 +97,19 @@ async uploadBanner(file, token) {
       body: JSON.stringify(partyData)
     });
   },
+  async requestPasswordReset(email) {
+    return this.request('/auth/request-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+
+  async completePasswordReset(email, code, newPassword) {
+    return this.request('/auth/complete-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email, code, newPassword })
+    });
+  },
 
   async deleteParty(id, token) {
     return this.request(`/parties/${id}`, {
@@ -102,6 +117,25 @@ async uploadBanner(file, token) {
       headers: {
         Authorization: `Bearer ${token}`
       }
+    });
+  },
+
+  async reserve(reservationData) {
+    return this.request('/parties/reserve', {
+      method: 'POST',
+      body: JSON.stringify(reservationData)
+    });
+  },
+
+  async getDashboardStats() {
+    return this.request('/admin/stats', {
+      method: 'GET'
+    });
+  },
+
+  async getReservations() {
+    return this.request('/admin/reservations', {
+      method: 'GET'
     });
   }
 };

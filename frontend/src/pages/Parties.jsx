@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Clock, MapPin } from 'lucide-react';
 import { apiClient } from '../utils/api';
 import bgImage from '../assets/gal2.webp';
 
@@ -70,13 +71,12 @@ const Parties = () => {
     event.preventDefault();
     setStatus({ success: false, error: false, loading: true });
 
-    const form = event.target;
-    const data = new FormData(form);
-
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(data).toString()
+    apiClient.reserve({
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      party_title: formData.partyId, // partyId holds the title text in this component
+      guests: formData.guests
     })
       .then(() => {
         setStatus({ success: true, error: false, loading: false });
@@ -87,7 +87,7 @@ const Parties = () => {
           partyId: '',
           guests: '1'
         });
-        form.reset();
+        event.target.reset();
       })
       .catch((error) => {
         console.error('Registration error:', error);
@@ -97,23 +97,23 @@ const Parties = () => {
 
   return (
     <div className="relative w-full min-h-screen font-sans text-gray-200 animate-fade-in pb-20">
-      
+
       {/* Background Image */}
-      <div 
+      <div
         className="fixed inset-0 w-full h-full -z-20"
-        style={{ 
-          backgroundImage: `url(${bgImage})`, 
-          backgroundSize: 'cover', 
-          backgroundPosition: 'center', 
-          backgroundAttachment: 'fixed', 
-          backgroundRepeat: 'no-repeat' 
+        style={{
+          backgroundImage: `url(${bgImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+          backgroundRepeat: 'no-repeat'
         }}
       ></div>
 
       {/* Overlays */}
       <div className="fixed inset-0 bg-black/85 backdrop-blur-[2px] -z-10"></div>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/50 to-[#050505] -z-10"></div>
-      
+
       <div className="relative z-10 pt-40 pb-16 px-6 max-w-7xl mx-auto text-center">
         <h1 className="text-5xl md:text-6xl font-serif text-white mb-6 tracking-wider drop-shadow-lg">
           {t('parties_title')}
@@ -124,7 +124,7 @@ const Parties = () => {
 
         {/* Content Layout */}
         <div className="grid lg:grid-cols-12 gap-12 mt-8 text-left">
-          
+
           {/* Parties List (Left Column) */}
           <div className="lg:col-span-7 space-y-8">
             {loading ? (
@@ -137,52 +137,79 @@ const Parties = () => {
               </div>
             ) : (
               parties.map((party) => (
-                <div 
-                  key={party.id} 
-                  className="bg-black/60 backdrop-blur-md p-8 border border-gold/10 hover:border-gold/30 transition-all duration-300 shadow-2xl flex flex-col justify-between group"
+                <div
+                  key={party.id}
+                  className="relative overflow-hidden rounded-3xl border border-gold/15 bg-gradient-to-b from-neutral-900/80 to-black/95 backdrop-blur-md hover:border-gold/45 hover:shadow-[0_0_35px_rgba(212,175,55,0.15)] transition-all duration-500 group flex flex-col justify-between "
                 >
-                  <div className="relative overflow-hidden rounded-3xl bg-black/50 border border-gold/10">
-                    {party.media_url && (() => {
+                  {/* Media Wrapper */}
+                  <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-gold/15 bg-neutral-950">
+                    {party.media_url ? (() => {
                       const isVideo = (party.media_type && party.media_type.startsWith('video')) || (party.media_url && /\.(mp4|webm|ogg)$/i.test(party.media_url));
                       return isVideo ? (
-                        <video src={party.media_url} className="h-48 w-full object-cover opacity-80" controls />
+                        <video src={party.media_url} className="w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 ease-out" controls />
                       ) : (
                         <img
                           src={party.media_url}
                           alt={party.title[currentLang]}
-                          className="h-48 w-full object-cover opacity-80"
+                          className="w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 ease-out"
                         />
                       );
-                    })()}
-                    <div className="p-8">
-                      <div className="flex justify-between items-start gap-4 mb-4">
-                        <span className="px-3 py-1 bg-bordeaux/40 border border-bordeaux text-gold font-semibold text-xs tracking-wider uppercase rounded-sm">
-                          {party.event_date || party.date}
-                        </span>
-                        <span className="text-gold font-serif text-xl font-semibold">
-                          {party.price}
-                        </span>
-                      </div>
+                    })() : (
+                      <div className="w-full h-full bg-neutral-950 flex items-center justify-center text-gray-600">No media</div>
+                    )}
 
-                      <h3 className="text-2xl font-serif text-white mb-3 group-hover:text-gold transition-colors duration-300">
+                    {/* Linear gradient fade overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent pointer-events-none" />
+
+                    {/* Floating Date Badge */}
+                    <div className="absolute top-5 left-5">
+                      <span className="px-4 py-1.5 bg-black/85 backdrop-blur-md border border-gold/30 text-gold font-bold text-xs tracking-widest uppercase rounded-full shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+                        {party.event_date || party.date}
+                      </span>
+                    </div>
+
+                    {/* Floating Price Badge */}
+                    <div className="absolute top-5 right-5">
+                      <span className="px-4 py-1.5 bg-gold text-black font-extrabold text-sm tracking-wider rounded-full shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+                        {party.price}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card Content */}
+                  <div className="p-8 flex flex-col flex-grow justify-between">
+                    <div>
+                      <h3 className="text-3xl font-serif text-white mb-4 group-hover:text-gold transition-colors duration-300 tracking-wide leading-tight">
                         {party.title[currentLang]}
                       </h3>
 
                       <p className="text-gray-400 font-light text-sm leading-relaxed mb-6">
                         {party.description[currentLang]}
                       </p>
-
-                      <div className="text-xs text-gray-400 font-light space-y-1 mb-6">
-                        <p>⏱ {t('hours_title')}: <span className="text-gray-300 font-medium">{party.event_time || party.time}</span></p>
-                      </div>
                     </div>
 
-                    <button 
-                      onClick={() => handleSelectParty(party.title[currentLang])}
-                      className="self-start px-6 py-2.5 bg-transparent border border-gold/40 text-gold font-sans font-semibold text-xs tracking-widest uppercase hover:bg-gold hover:text-dark-bg transition-all duration-300"
-                    >
-                      {t('btn_details', 'DETAILS')} & {t('register_title')}
-                    </button>
+                    <div>
+                      {/* Event Details Row */}
+                      <div className="flex flex-wrap gap-6 border-t border-gold/15 pt-6 mb-6 text-xs text-gray-400 font-light">
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-gold/80" />
+                          <span>{t('hours_title')}: <span className="text-gray-300 font-medium">{party.event_time || party.time}</span></span>
+                        </div>
+                        {party.location && (
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-4 h-4 text-gold/80" />
+                            <span className="text-gray-300 font-medium">{party.location}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => handleSelectParty(party.title[currentLang])}
+                        className="w-full py-4 bg-transparent border border-gold/40 text-gold font-sans font-bold text-xs tracking-widest uppercase rounded-full hover:bg-gold hover:text-black hover:border-gold transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.05)] hover:shadow-[0_0_25px_rgba(212,175,55,0.2)]"
+                      >
+                        {t('btn_details', 'DETAILS')} & {t('register_title')}
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))
@@ -216,10 +243,10 @@ const Parties = () => {
 
                 <div>
                   <label className="block text-gold text-xs tracking-widest uppercase mb-1.5">{t('register_name')} *</label>
-                  <input 
-                    type="text" 
-                    name="name" 
-                    required 
+                  <input
+                    type="text"
+                    name="name"
+                    required
                     value={formData.name}
                     onChange={handleChange}
                     className="w-full bg-black/50 border border-gray-700 focus:border-gold outline-none text-white px-4 py-3 text-sm transition-colors"
@@ -228,10 +255,10 @@ const Parties = () => {
 
                 <div>
                   <label className="block text-gold text-xs tracking-widest uppercase mb-1.5">{t('register_email')} *</label>
-                  <input 
-                    type="email" 
-                    name="email" 
-                    required 
+                  <input
+                    type="email"
+                    name="email"
+                    required
                     value={formData.email}
                     onChange={handleChange}
                     className="w-full bg-black/50 border border-gray-700 focus:border-gold outline-none text-white px-4 py-3 text-sm transition-colors"
@@ -240,9 +267,9 @@ const Parties = () => {
 
                 <div>
                   <label className="block text-gold text-xs tracking-widest uppercase mb-1.5">{t('register_phone')}</label>
-                  <input 
-                    type="text" 
-                    name="phone" 
+                  <input
+                    type="text"
+                    name="phone"
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full bg-black/50 border border-gray-700 focus:border-gold outline-none text-white px-4 py-3 text-sm transition-colors"
@@ -251,8 +278,8 @@ const Parties = () => {
 
                 <div>
                   <label className="block text-gold text-xs tracking-widest uppercase mb-1.5">{t('register_party_select')} *</label>
-                  <select 
-                    name="partyName" 
+                  <select
+                    name="partyId"
                     required
                     value={formData.partyId}
                     onChange={handleChange}
@@ -269,11 +296,11 @@ const Parties = () => {
 
                 <div>
                   <label className="block text-gold text-xs tracking-widest uppercase mb-1.5">{t('register_guests')} *</label>
-                  <input 
-                    type="number" 
-                    name="guests" 
-                    required 
-                    min="1" 
+                  <input
+                    type="number"
+                    name="guests"
+                    required
+                    min="1"
                     max="10"
                     value={formData.guests}
                     onChange={handleChange}
@@ -281,8 +308,8 @@ const Parties = () => {
                   />
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={status.loading}
                   className={`w-full py-4 bg-gold text-dark-bg font-sans font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.2)] ${status.loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
