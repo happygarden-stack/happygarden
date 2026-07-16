@@ -1,0 +1,48 @@
+﻿import { supabase, supabaseAdmin } from '../config/supabase.js';
+
+export const verifyToken = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : authHeader;
+
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const { data, error } = await supabase.auth.getUser(token);
+
+    if (error || !data?.user) {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError || !profile) {
+      return res.status(401).json({ error: 'Profile not found for this user' });
+    }
+
+    req.user = { ...data.user, ...profile };
+    next();
+  } catch (err) {
+    console.error('verifyToken error:', err.message || err);
+    return res.status(401).json({ error: 'Authentication failed' });
+  }
+};
+
+export const requireRole = (...allowedRoles) => (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Not authenticated' });
+  }
+
+  if (!allowedRoles.includes(req.user.role)) {
+    return res.status(403).json({ error: "Forbidden: You don't have permission" });
+  }
+
+  next();
+};

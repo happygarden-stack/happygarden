@@ -1,0 +1,107 @@
+const API_URL = 'http://localhost:5000/api';
+
+export const apiClient = {
+  // Helper for requests
+  async request(endpoint, options = {}) {
+    const isFormData = options.body instanceof FormData;
+
+    const headers = {
+      // Only set JSON content-type for non-FormData bodies.
+      // For FormData, the browser sets the correct multipart boundary itself.
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...options.headers,
+    };
+
+    const config = {
+      ...options,
+      headers,
+    };
+
+    try {
+      const response = await fetch(`${API_URL}${endpoint}`, config);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Something went wrong');
+      }
+
+      return data;
+    } catch (error) {
+      console.error(`API Error on ${endpoint}:`, error);
+      throw error;
+    }
+  },
+
+  // Auth endpoints
+  async enroll(email, password, full_name) {
+    return this.request('/auth/enroll', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, full_name, role: 'user' })
+    });
+  },
+
+  async enrollAdmin(email, password, full_name) {
+    return this.request('/auth/enroll', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, full_name, role: 'admin' })
+    });
+  },
+
+  async login(email, password) {
+    return this.request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    });
+  },
+
+  // Now takes a real File object and sends it as multipart/form-data —
+async uploadBanner(file, token) {
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    return this.request('/parties/upload-banner', {
+        method:'POST',
+        headers:{
+            Authorization:`Bearer ${token}`
+        },
+        body:formData
+    });
+},
+
+  // Parties endpoints
+  async getParties() {
+    return this.request('/parties', {
+      method: 'GET'
+    });
+  },
+
+  async createParty(partyData, token) {
+    return this.request('/parties', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(partyData)
+    });
+  },
+
+  async updateParty(id, partyData, token) {
+    return this.request(`/parties/${id}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(partyData)
+    });
+  },
+
+  async deleteParty(id, token) {
+    return this.request(`/parties/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+  }
+};

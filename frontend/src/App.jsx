@@ -1,0 +1,71 @@
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import ScrollToTop from './components/ScrollToTop';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import WhatsAppBtn from './components/WhatsAppBtn';
+import Home from './pages/Home';
+import Preise from './pages/Preise';
+import Club from './pages/Club';
+import Galerie from './pages/Galerie';
+import FAQ from './pages/FAQ';
+import Kontakt from './pages/Kontakt';
+import Impressum from './pages/Impressum';
+import Datenschutz from './pages/Datenschutz';
+import Facilities from './pages/Facilities';
+import Parties from './pages/Parties';
+import Admin from './pages/Admin';
+import Dashboard from './pages/admin/Dashboard';
+import ManageParties from './pages/admin/Parties';
+import Users from './pages/admin/Users';
+import Settings from './pages/admin/Settings';
+import AdminRoute from './components/AdminRoute';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+function App() {
+  return (
+    <Router>
+      <div className="flex flex-col min-h-screen bg-dark-bg">
+        {/* Globalni Header/Navigacija */}
+        <Navbar />
+        <ScrollToTop />
+
+        {/* Glavni sadržaj stranica */}
+        <main className="flex-grow">
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/prices" element={<Preise />} />
+            <Route path="/club" element={<Club />} />
+            <Route path="/gallery" element={<Galerie />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/contact" element={<Kontakt />} />
+            <Route path="/impressum" element={<Impressum />} />
+            <Route path="/datenschutz" element={<Datenschutz />} />
+            <Route path="/facilities" element={<Facilities />} />
+            <Route path="/parties" element={<Parties />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <Admin />
+                </AdminRoute>
+              }
+            >
+              <Route index element={<Dashboard />} />
+              <Route path="parties" element={<ManageParties />} />
+              <Route path="users" element={<Users />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
+          </Routes>
+        </main>
+
+        {/* Globalni Footer i Lebdeće Dugme */}
+        <Footer />
+        <WhatsAppBtn />
+      </div>
+    </Router>
+  );
+}
+
+export default App;
