@@ -1,6 +1,7 @@
-﻿import express from "express";
+import express from "express";
 import multer from "multer";
 import { PartyController } from "../controllers/partyController.js";
+import { ReservationController } from "../controllers/reservationController.js";
 import { verifyToken, requireRole } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -50,5 +51,8 @@ router.post(
   upload.single("file"),
   PartyController.uploadBanner
 );
+
+// Public reservation booking route
+router.post("/reserve", ReservationController.createReservation);
 
 export default router;

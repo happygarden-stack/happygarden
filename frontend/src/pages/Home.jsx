@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Clock, MapPin } from "lucide-react";
 import { apiClient } from "../utils/api";
 import heroVideo from "../assets/hero-video.mp4";
 
@@ -141,7 +142,7 @@ const Home = () => {
 
         <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-8">
 
-          {[1,2,3].map((i)=>(
+          {[1, 2, 3].map((i) => (
             <div
               key={i}
               className="bg-dark-surface p-10 border border-gold/10 text-center"
@@ -162,189 +163,146 @@ const Home = () => {
 
       </section>
 
-{/* PARTIES */}
+      {/* PARTIES */}
 
-<section className="w-full py-24 px-4 md:px-12 bg-black/40 border-t border-gold/10">
+      <section className="w-full py-24 px-4 md:px-12 bg-black/40 border-t border-gold/10">
 
-  <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto">
 
-    <div className="text-center mb-16">
+          <div className="text-center mb-16">
 
-      <h2 className="text-4xl md:text-5xl font-serif text-white uppercase">
-        {t("home_parties_title", "Parties & Events")}
-      </h2>
+            <h2 className="text-4xl md:text-5xl font-serif text-white uppercase">
+              {t("home_parties_title", "Parties & Events")}
+            </h2>
 
-    </div>
+          </div>
 
 
-    <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
 
 
-      {loading ? (
+            {loading ? (
 
-        <div className="col-span-2 text-center text-gray-400">
-          Loading events...
-        </div>
-
-
-      ) : parties.length === 0 ? (
-
-        <div className="col-span-2 bg-black/60 p-12 text-center text-gray-400">
-          No published parties available.
-        </div>
-
-
-      ) : (
-
-
-        parties.slice(0,2).map((party)=>{
-
-
-          const title =
-            currentLang === "en"
-              ? party.title_en
-              : party.title_de;
-
-
-          const description =
-            currentLang === "en"
-              ? party.description_en
-              : party.description_de;
-
-
-
-          const mediaUrl = party.media_url;
-
-
-          const isVideo =
-            party.media_type?.startsWith("video");
-
-
-
-          return (
-
-            <div
-              key={party.id}
-              className="relative min-h-[420px] overflow-hidden rounded-3xl border border-gold/20 bg-black"
-            >
-
-
-              {/* MEDIA */}
-
-              {mediaUrl && (
-
-                isVideo ? (
-
-                  <video
-                    src={mediaUrl}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-
-                ) : (
-
-                  <img
-                    src={mediaUrl}
-                    alt={title}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-
-                )
-
-              )}
-
-
-
-              {/* DARK OVERLAY */}
-
-              {mediaUrl && (
-                <div className="absolute inset-0 bg-black/60" />
-              )}
-
-
-
-              {/* CONTENT */}
-
-              <div className="relative z-10 h-full flex flex-col justify-end p-8">
-
-
-                <div className="flex justify-between mb-4">
-
-                  <span className="text-gold text-sm">
-                    {party.event_date}
-                  </span>
-
-
-                  <span className="text-gold font-bold">
-                    {party.price}
-                  </span>
-
-                </div>
-
-
-
-                <h3 className="text-3xl font-serif text-white mb-3">
-                  {title}
-                </h3>
-
-
-
-                <p className="text-gray-200 mb-5">
-                  {description}
-                </p>
-
-
-
-                <p className="text-gray-300 text-sm mb-6">
-                 {party.event_time}
-                </p>
-
-
-
-                <Link
-                  to="/parties"
-                  className="w-fit border border-gold px-6 py-3 text-gold uppercase text-xs hover:bg-gold hover:text-black transition"
-                >
-                  {t("btn_details","DETAILS")}
-                </Link>
-
-
+              <div className="col-span-2 text-center text-gray-400">
+                Loading events...
               </div>
 
 
-            </div>
+            ) : parties.length === 0 ? (
 
-          );
-
-
-        })
-
-      )}
+              <div className="col-span-2 bg-black/60 p-12 text-center text-gray-400">
+                No published parties available.
+              </div>
 
 
-    </div>
+            ) : (
+
+
+              parties.slice(0, 2).map((party) => {
+                const title = currentLang === "en" ? party.title_en : party.title_de;
+                const description = currentLang === "en" ? party.description_en : party.description_de;
+                const mediaUrl = party.media_url;
+                const isVideo = party.media_type?.startsWith("video");
+
+                return (
+                  <div
+                    key={party.id}
+                    className="relative min-h-[460px] overflow-hidden rounded-3xl border border-gold/15 bg-neutral-950 flex flex-col justify-end group transition-all duration-500 hover:border-gold/45 hover:shadow-[0_0_35px_rgba(212,175,55,0.15)]"
+                  >
+                    {/* MEDIA BACKGROUND */}
+                    {mediaUrl && (
+                      isVideo ? (
+                        <video
+                          src={mediaUrl}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-85 transition-all duration-700 ease-out"
+                        />
+                      ) : (
+                        <img
+                          src={mediaUrl}
+                          alt={title}
+                          className="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-85 transition-all duration-700 ease-out"
+                        />
+                      )
+                    )}
+
+                    {/* GRADIENT OVERLAY */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
+
+                    {/* FLOATING BADGES */}
+                    <div className="absolute top-5 left-5 z-15">
+                      <span className="px-4 py-1.5 bg-black/85 backdrop-blur-md border border-gold/30 text-gold font-bold text-xs tracking-widest uppercase rounded-full shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+                        {party.event_date}
+                      </span>
+                    </div>
+
+                    <div className="absolute top-5 right-5 z-15">
+                      <span className="px-4 py-1.5 bg-gold text-black font-extrabold text-sm tracking-wider rounded-full shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
+                        {party.price}
+                      </span>
+                    </div>
+
+                    {/* CONTENT */}
+                    <div className="relative z-10 p-8 flex flex-col justify-end bg-gradient-to-t from-black via-black/80 to-transparent pt-32">
+                      <h3 className="text-3xl font-serif text-white mb-3 group-hover:text-gold transition-colors duration-300 tracking-wide leading-tight">
+                        {title}
+                      </h3>
+
+                      <p className="text-gray-300 font-light text-sm leading-relaxed mb-6">
+                        {description}
+                      </p>
+
+                      {/* Event Details Grid */}
+                      <div className="flex flex-wrap gap-6 border-t border-gold/15 pt-6 mb-6 text-xs text-gray-400 font-light">
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-gold/80" />
+                          <span>{t('hours_title')}: <span className="text-gray-300 font-medium">{party.event_time}</span></span>
+                        </div>
+                        {party.location && (
+                          <div className="flex items-center gap-2">
+                            <MapPin className="w-4 h-4 text-gold/80" />
+                            <span className="text-gray-300 font-medium">{party.location}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <Link
+                        to="/parties"
+                        className="w-full py-4 text-center bg-transparent border border-gold/40 text-gold font-sans font-bold text-xs tracking-widest uppercase rounded-full hover:bg-gold hover:text-black hover:border-gold transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.05)] hover:shadow-[0_0_25px_rgba(212,175,55,0.2)]"
+                      >
+                        {t("btn_details", "DETAILS")}
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })
+
+            )}
+
+
+          </div>
 
 
 
-    <div className="text-center mt-12">
+          <div className="text-center mt-12">
 
-      <Link
-        to="/parties"
-        className="inline-block border border-gold px-10 py-4 text-gold uppercase text-xs hover:bg-gold hover:text-black transition"
-      >
-        {t("btn_view_all_parties","ALL PARTIES")}
-      </Link>
+            <Link
+              to="/parties"
+              className="inline-block border border-gold px-10 py-4 text-gold uppercase text-xs hover:bg-gold hover:text-black transition"
+            >
+              {t("btn_view_all_parties", "ALL PARTIES")}
+            </Link>
 
-    </div>
-
-
-  </div>
+          </div>
 
 
-</section>
+        </div>
+
+
+      </section>
 
     </div>
   );

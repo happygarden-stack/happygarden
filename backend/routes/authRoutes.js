@@ -31,7 +31,6 @@ const router = express.Router();
 router.post('/enroll', AuthController.enroll);
 
 
-
 /**
  * @swagger
  * /api/auth/login:
