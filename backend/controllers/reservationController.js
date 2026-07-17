@@ -1,4 +1,5 @@
 import { ReservationModel } from '../models/reservationModel.js';
+import { sendReservationNotification } from '../utils/emailService.js';
 
 export const ReservationController = {
   async createReservation(req, res) {
@@ -15,6 +16,11 @@ export const ReservationController = {
         phone,
         party_title,
         guests
+      });
+
+      // Send email notification to admin (non-blocking - don't wait for it)
+      sendReservationNotification(reservation).catch(err => {
+        console.error('Background email send failed:', err);
       });
 
       return res.status(201).json({
