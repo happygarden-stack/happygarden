@@ -278,13 +278,20 @@ export default function Parties() {
                                     name="date"
                                     value={form.date}
                                     onChange={handleChange}
+                                    min={new Date().toISOString().split('T')[0]}
                                     className="w-full rounded-xl border border-gray-700 bg-gray-900 text-white px-4 py-3 cursor-pointer [&::-webkit-calendar-picker-indicator]:invert"
                                 />              </div>
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label className="block text-sm text-gray-300 mb-2">Time</label>
-                                <input name="time" value={form.time} onChange={handleChange} className="w-full rounded-3xl border border-gray-800 bg-black/70 px-4 py-3 text-white outline-none" placeholder="18:00 - 02:00" />
+                                <input
+                                    type="time"
+                                    name="time"
+                                    value={form.time}
+                                    onChange={handleChange}
+                                    className="w-full rounded-xl border border-gray-700 bg-gray-900 text-white px-4 py-3 cursor-pointer [&::-webkit-calendar-picker-indicator]:invert"
+                                />
                             </div>
                             <div>
                                 <label className="block text-sm text-gray-300 mb-2">Price</label>
