@@ -1,5 +1,7 @@
 import { supabase, supabaseAdmin } from "../config/supabase.js";
 import { UserModel } from "../models/userModel.js";
+import { sendPasswordResetCode } from "../utils/emailService.js";
+import { PasswordResetStore } from "../utils/passwordResetStore.js";
 
 
 export const AuthController = {
@@ -170,8 +172,92 @@ export const AuthController = {
     }
 
 
+  },
+
+
+  // REQUEST PASSWORD RESET CODE
+  async requestPasswordReset(req, res) {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    try {
+      // Check if user exists in Supabase auth
+      const { data: users, error: lookupError } = await supabaseAdmin.auth.admin.listUsers();
+      if (lookupError) throw lookupError;
+
+      const userExists = users.users.some(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+
+      if (!userExists) {
+        // Don't reveal whether email exists for security, but still return success
+        return res.status(200).json({ message: "If this email is registered, a reset code has been sent." });
+      }
+
+      // Generate a 6-digit code
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+
+      // Store the code
+      PasswordResetStore.set(email, code);
+
+      // Send the code via email
+      const sent = await sendPasswordResetCode(email, code);
+
+      if (!sent) {
+        return res.status(500).json({ error: "Failed to send reset code. Please try again later." });
+      }
+
+      return res.status(200).json({ message: "If this email is registered, a reset code has been sent." });
+    } catch (error) {
+      console.error("Request password reset error:", error.message || error);
+      return res.status(500).json({ error: error.message || "Failed to process request" });
+    }
+  },
+
+  // COMPLETE PASSWORD RESET
+  async completePasswordReset(req, res) {
+    const { email, code, newPassword } = req.body;
+
+    if (!email || !code || !newPassword) {
+      return res.status(400).json({ error: "Email, code, and new password are required" });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters" });
+    }
+
+    // Verify the code
+    if (!PasswordResetStore.verify(email, code)) {
+      return res.status(400).json({ error: "Invalid or expired reset code" });
+    }
+
+    try {
+      // Find the user in Supabase auth by email
+      const { data: users, error: lookupError } = await supabaseAdmin.auth.admin.listUsers();
+      if (lookupError) throw lookupError;
+
+      const user = users.users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Update the password using admin API
+      const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+        user.id,
+        { password: newPassword }
+      );
+
+      if (updateError) throw updateError;
+
+      // Remove the used code
+      PasswordResetStore.remove(email);
+
+      return res.status(200).json({ message: "Password reset successful. You can now login with your new password." });
+    } catch (error) {
+      console.error("Complete password reset error:", error.message || error);
+      return res.status(500).json({ error: error.message || "Failed to reset password" });
+    }
   }
-
-
 
 };

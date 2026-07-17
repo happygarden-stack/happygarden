@@ -55,5 +55,8 @@ router.post('/enroll', AuthController.enroll);
  */
 router.post('/login', AuthController.login);
 
+router.post('/request-password-reset', AuthController.requestPasswordReset);
+router.post('/complete-password-reset', AuthController.completePasswordReset);
+
 
 export default router;
