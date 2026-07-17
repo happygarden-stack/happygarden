@@ -376,7 +376,8 @@ export default function Parties() {
                                 <div className="text-sm text-gray-400">{form.date || 'Date not set'} · {form.time || 'Time not set'}</div>
                                 {form.location && <div className="text-sm text-gray-300">Location: {form.location}</div>}
                                 {form.price && <div className="text-sm text-gray-300">Price: {form.price}</div>}
-                                {form.special_offers && <div className="text-sm text-gray-300">Offer: {form.special_offers}</div>}
+                                {form.vip_table && <div className="text-sm text-yellow-300">🥂 VIP: {form.vip_table}</div>}
+                                {form.special_offers && <div className="text-sm text-green-300">🎁 {form.special_offers}</div>}
                                 {form.media_url && <div className="text-sm text-gray-400">Media URL loaded</div>}
                                 <div className="text-xs uppercase tracking-[0.3em] text-yellow-300">{form.published ? 'Published' : 'Draft'}</div>
                             </div>

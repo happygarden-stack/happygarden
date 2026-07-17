@@ -190,7 +190,7 @@ const Parties = () => {
 
                     <div>
                       {/* Event Details Row */}
-                      <div className="flex flex-wrap gap-6 border-t border-gold/15 pt-6 mb-6 text-xs text-gray-400 font-light">
+                      <div className="flex flex-wrap gap-4 border-t border-gold/15 pt-6 mb-4 text-xs text-gray-400 font-light">
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4 text-gold/80" />
                           <span>{t('hours_title')}: <span className="text-gray-300 font-medium">{party.event_time || party.time}</span></span>
@@ -202,6 +202,22 @@ const Parties = () => {
                           </div>
                         )}
                       </div>
+
+                      {/* VIP Table & Special Offers */}
+                      {party.vip_table && (
+                        <div className="mb-3">
+                          <span className="inline-block px-3 py-1 bg-gold/10 border border-gold/30 text-gold text-xs font-semibold rounded-full tracking-wider">
+                            🥂 VIP: {party.vip_table}
+                          </span>
+                        </div>
+                      )}
+                      {party.special_offers && (
+                        <div className="mb-3">
+                          <span className="inline-block px-3 py-1 bg-green-900/20 border border-green-500/30 text-green-300 text-xs font-semibold rounded-full tracking-wider">
+                            🎁 {party.special_offers}
+                          </span>
+                        </div>
+                      )}
 
                       <button
                         onClick={() => handleSelectParty(party.title[currentLang])}
