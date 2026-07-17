@@ -97,19 +97,6 @@ export const apiClient = {
       body: JSON.stringify(partyData)
     });
   },
-  async requestPasswordReset(email) {
-    return this.request('/auth/request-password-reset', {
-      method: 'POST',
-      body: JSON.stringify({ email })
-    });
-  },
-
-  async completePasswordReset(email, code, newPassword) {
-    return this.request('/auth/complete-password-reset', {
-      method: 'POST',
-      body: JSON.stringify({ email, code, newPassword })
-    });
-  },
 
   async deleteParty(id, token) {
     return this.request(`/parties/${id}`, {
@@ -136,6 +123,21 @@ export const apiClient = {
   async getReservations() {
     return this.request('/admin/reservations', {
       method: 'GET'
+    });
+  },
+
+  // Password reset endpoints
+  async requestPasswordReset(email) {
+    return this.request('/auth/request-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  },
+
+  async completePasswordReset(email, code, newPassword) {
+    return this.request('/auth/complete-password-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email, code, newPassword })
     });
   }
 };

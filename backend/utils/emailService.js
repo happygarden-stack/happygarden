@@ -1,12 +1,28 @@
 import nodemailer from 'nodemailer';
 
+let transporter = null;
+
+function getTransporter() {
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 587,
+      secure: false,
+      requireTLS: true,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+      },
+      tls: {
+        rejectUnauthorized: false
+      }
+    });
+  }
+  return transporter;
+}
+
 /**
  * Send a new reservation notification email to the admin.
- *
- * Uses Gmail SMTP with STARTTLS.
- * IMPORTANT: Gmail requires an App Password, NOT your regular account password.
- * Generate one at: https://myaccount.google.com/apppasswords
- * (You need 2-Step Verification enabled on your Google account)
  */
 export async function sendReservationNotification(reservation) {
   const adminEmail = process.env.EMAIL_USER;
@@ -15,20 +31,6 @@ export async function sendReservationNotification(reservation) {
     console.error('EMAIL_USER or EMAIL_PASS not configured in .env');
     return false;
   }
-
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    auth: {
-      user: adminEmail,
-      pass: process.env.EMAIL_PASS
-    },
-    tls: {
-      rejectUnauthorized: false
-    }
-  });
 
   const mailOptions = {
     from: `"Happy Garden" <${adminEmail}>`,
@@ -88,12 +90,70 @@ export async function sendReservationNotification(reservation) {
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
+    const info = await getTransporter().sendMail(mailOptions);
     console.log('Reservation notification email sent:', info.messageId);
     return true;
   } catch (err) {
     console.error('Failed to send reservation notification email:', err.message || err);
-    // Don't throw — we don't want to break the reservation flow if email fails
+    return false;
+  }
+}
+
+/**
+ * Send a password reset code to a user's email.
+ * @param {string} email - The recipient email
+ * @param {string} code - The 6-digit reset code
+ */
+export async function sendPasswordResetCode(email, code) {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    console.error('EMAIL_USER or EMAIL_PASS not configured in .env');
+    return false;
+  }
+
+  const mailOptions = {
+    from: `"Happy Garden" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: '🔐 Password Reset Code - Happy Garden',
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h1 style="color: #2d6a4f; margin: 0;">Happy Garden</h1>
+          <h2 style="color: #555; font-weight: normal;">Sauna Club</h2>
+        </div>
+
+        <div style="background-color: #fff3cd; padding: 20px; border-radius: 8px; border-left: 4px solid #ffc107;">
+          <h2 style="color: #856404; margin-top: 0;">🔐 Password Reset Request</h2>
+          <p style="color: #333;">You requested to reset your password. Use the code below:</p>
+
+          <div style="text-align: center; margin: 25px 0;">
+            <span style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #2d6a4f; background: #f0fdf4; padding: 15px 30px; border-radius: 8px; border: 2px dashed #2d6a4f;">
+              ${code}
+            </span>
+          </div>
+
+          <p style="color: #856404; font-size: 13px;">
+            ⏰ This code expires in <strong>10 minutes</strong>.
+          </p>
+          <p style="color: #856404; font-size: 13px;">
+            If you did not request this, you can safely ignore this email.
+          </p>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;" />
+
+        <p style="color: #999; font-size: 12px; text-align: center;">
+          This is an automated message from Happy Garden Sauna Club.
+        </p>
+      </div>
+    `
+  };
+
+  try {
+    const info = await getTransporter().sendMail(mailOptions);
+    console.log('Password reset code email sent to', email, ':', info.messageId);
+    return true;
+  } catch (err) {
+    console.error('Failed to send password reset email:', err.message || err);
     return false;
   }
 }

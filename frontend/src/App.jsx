@@ -21,6 +21,7 @@ import Settings from './pages/admin/Settings';
 import AdminRoute from './components/AdminRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 function App() {
   return (
     <Router>
@@ -34,6 +35,7 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/" element={<Home />} />
             <Route path="/prices" element={<Preise />} />
             <Route path="/club" element={<Club />} />
