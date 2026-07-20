@@ -12,16 +12,14 @@ async function sendMailWithFallback(mailOptions) {
       port: 587,
       secure: false,
       requireTLS: true,
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-      tls: { rejectUnauthorized: false }
+      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
     },
     // 2) Gmail SMTP SSL
     {
       host: 'smtp.gmail.com',
       port: 465,
       secure: true,
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-      tls: { rejectUnauthorized: false }
+      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
     },
     // 3) Gmail on port 25 (sometimes allowed by Render)
     {
