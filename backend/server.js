@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -6,6 +7,14 @@ import partyRoutes from "./routes/partyRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
+
+// Force IPv4 DNS resolution (fixes Render → Gmail SMTP ENETUNREACH error)
+dns.setDefaultResultOrder("ipv4first");
+
+// Temporary DNS test to confirm the fix
+dns.lookup("smtp.gmail.com", { all: true }, (err, addresses) => {
+  console.log("SMTP DNS:", addresses);
+});
 
 dotenv.config();
 
@@ -49,7 +58,8 @@ app.use(
     limit: "50mb"
   })
 );
-
+console.log("NODE_OPTIONS:", process.env.NODE_OPTIONS);
+console.log("Node version:", process.version);
 
 // ======================
 // SWAGGER
