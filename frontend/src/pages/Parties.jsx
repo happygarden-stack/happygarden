@@ -34,15 +34,24 @@ const Parties = () => {
         if (active) {
           // Hide past events (they'd otherwise stay listed — and bookable —
           // indefinitely unless manually unpublished) and show soonest first.
-          const todayStr = new Date().toISOString().slice(0, 10);
+          const now = new Date();
+          now.setHours(0, 0, 0, 0);
+
           const list = Array.isArray(data)
             ? data
                 .filter((party) => party.published !== false)
-                .filter((party) => (party.event_date || party.date || '') >= todayStr)
+                .filter((party) => {
+                  const dateStr = party.event_date || party.date;
+                  if (!dateStr) return true;
+                  const d = new Date(dateStr);
+                  if (isNaN(d.getTime())) return true;
+                  return d >= now;
+                })
                 .sort((a, b) => {
-                  const dateA = a.event_date || a.date || '';
-                  const dateB = b.event_date || b.date || '';
-                  return dateA.localeCompare(dateB);
+                  const dateA = new Date(a.event_date || a.date || 0);
+                  const dateB = new Date(b.event_date || b.date || 0);
+                  if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) return 0;
+                  return dateA - dateB;
                 })
             : [];
           setParties(list.map(normalizeParty));

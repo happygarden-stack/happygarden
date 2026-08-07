@@ -36,8 +36,14 @@ export const PopupModel = {
 
       const now = new Date();
       return (data || []).filter(p => {
-        if (p.active_from && new Date(p.active_from) > now) return false;
-        if (p.active_until && new Date(p.active_until) < now) return false;
+        if (p.active_from) {
+          const fromDate = new Date(p.active_from);
+          if (!isNaN(fromDate.getTime()) && fromDate > now) return false;
+        }
+        if (p.active_until) {
+          const untilDate = new Date(p.active_until);
+          if (!isNaN(untilDate.getTime()) && untilDate < now) return false;
+        }
         return true;
       });
     } catch (err) {

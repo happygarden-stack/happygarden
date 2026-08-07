@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiBell } from 'react-icons/fi';
 import { apiClient } from '../../utils/api';
 
 export default function Parties() {
@@ -164,6 +164,28 @@ export default function Parties() {
             );
         }
     };
+    const handleCreatePopupFromParty = async (party) => {
+        const title = party.title_en || party.title_de || party.eventName;
+        if (!confirm(`Create a site-wide popup announcement for "${title}"?`)) return;
+
+        try {
+            await apiClient.createPopup({
+                title_en: title,
+                title_de: party.title_de || title,
+                description_en: party.special_offers || party.description_en || party.location || '',
+                description_de: party.special_offers || party.description_de || party.location || '',
+                link_url: '/parties',
+                media_url: party.media_url || null,
+                media_type: party.media_type || null,
+                published: true
+            }, token);
+
+            setMessage(`Popup announcement for "${title}" created and published!`);
+        } catch (err) {
+            setError(err.message || 'Failed to create popup from party');
+        }
+    };
+
     const handleDelete = async (id) => {
         if (!confirm('Delete this party?')) return;
         try {
@@ -238,9 +260,12 @@ export default function Parties() {
                                             </span>
                                         </td>
                                         <td className="p-5 text-right">
-                                            <div className="inline-flex items-center gap-3">
-                                                <button onClick={() => handleEdit(party)} className="p-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white"><FiEdit2 size={18} /></button>
-                                                <button onClick={() => handleDelete(party.id)} className="p-2 rounded-lg bg-red-500 hover:bg-red-600 text-white"><FiTrash2 size={18} /></button>
+                                            <div className="inline-flex items-center gap-2">
+                                                <button onClick={() => handleCreatePopupFromParty(party)} title="Create Popup Announcement" className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-black font-semibold text-xs transition">
+                                                    <FiBell size={14} /> Create Popup
+                                                </button>
+                                                <button onClick={() => handleEdit(party)} title="Edit Party" className="p-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white"><FiEdit2 size={16} /></button>
+                                                <button onClick={() => handleDelete(party.id)} title="Delete Party" className="p-2 rounded-lg bg-red-500 hover:bg-red-600 text-white"><FiTrash2 size={16} /></button>
                                             </div>
                                         </td>
                                     </tr>
