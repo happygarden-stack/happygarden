@@ -284,8 +284,9 @@ const Parties = () => {
                       </button>
                     </div>
                   </div>
-                );
-              })
+                </div>
+              );
+            })
             )}
           </div>
 
