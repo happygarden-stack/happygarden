@@ -183,29 +183,49 @@ export const AuthController = {
       return res.status(400).json({ error: "Email is required" });
     }
 
+    const cleanEmail = email.trim().toLowerCase();
+
     try {
-      // Check if user exists in Supabase auth
-      const { data: users, error: lookupError } = await supabaseAdmin.auth.admin.listUsers();
-      if (lookupError) throw lookupError;
+      // 1. Look up user by email in profiles table (fast & reliable)
+      let userId = null;
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("id")
+        .ilike("email", cleanEmail)
+        .maybeSingle();
 
-      const userExists = users.users.some(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+      if (profile?.id) {
+        userId = profile.id;
+      } else {
+        // Fallback to checking Supabase Auth listUsers
+        const { data: usersData } = await supabaseAdmin.auth.admin.listUsers();
+        const userList = usersData?.users || [];
+        const found = userList.find(u => u.email && u.email.toLowerCase() === cleanEmail);
+        if (found) userId = found.id;
+      }
 
-      if (!userExists) {
-        // Don't reveal whether email exists for security, but still return success
+      if (!userId) {
+        // Return 200 for security so email existence is not exposed
         return res.status(200).json({ message: "If this email is registered, a reset code has been sent." });
       }
 
-      // Generate a 6-digit code
+      // 2. Generate a 6-digit code
       const code = Math.floor(100000 + Math.random() * 900000).toString();
 
-      // Store the code
-      PasswordResetStore.set(email, code);
+      // Store the code (keyed by lowercased email)
+      PasswordResetStore.set(cleanEmail, code);
 
-      // Send the code via email
-      const sent = await sendPasswordResetCode(email, code);
+      // 3. Send code via SMTP email service
+      const sent = await sendPasswordResetCode(cleanEmail, code);
 
       if (!sent) {
-        return res.status(500).json({ error: "Failed to send reset code. Please try again later." });
+        // If SMTP is unconfigured or fails on cloud host, trigger Supabase native auth reset email as fallback
+        console.warn("SMTP email send failed/unconfigured. Falling back to Supabase native reset email...");
+        const { error: sbErr } = await supabase.auth.resetPasswordForEmail(cleanEmail);
+        if (sbErr) {
+          console.error("Supabase reset email fallback error:", sbErr.message);
+          return res.status(500).json({ error: "Failed to send reset email. Please ensure EMAIL_USER / EMAIL_PASS are set in backend .env." });
+        }
       }
 
       return res.status(200).json({ message: "If this email is registered, a reset code has been sent." });
@@ -227,31 +247,45 @@ export const AuthController = {
       return res.status(400).json({ error: "Password must be at least 6 characters" });
     }
 
+    const cleanEmail = email.trim().toLowerCase();
+
     // Verify the code
-    if (!PasswordResetStore.verify(email, code)) {
+    if (!PasswordResetStore.verify(cleanEmail, code)) {
       return res.status(400).json({ error: "Invalid or expired reset code" });
     }
 
     try {
-      // Find the user in Supabase auth by email
-      const { data: users, error: lookupError } = await supabaseAdmin.auth.admin.listUsers();
-      if (lookupError) throw lookupError;
+      // Find user ID from profiles or auth admin list
+      let userId = null;
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("id")
+        .ilike("email", cleanEmail)
+        .maybeSingle();
 
-      const user = users.users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
-      if (!user) {
+      if (profile?.id) {
+        userId = profile.id;
+      } else {
+        const { data: usersData } = await supabaseAdmin.auth.admin.listUsers();
+        const userList = usersData?.users || [];
+        const found = userList.find(u => u.email && u.email.toLowerCase() === cleanEmail);
+        if (found) userId = found.id;
+      }
+
+      if (!userId) {
         return res.status(404).json({ error: "User not found" });
       }
 
       // Update the password using admin API
       const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
-        user.id,
+        userId,
         { password: newPassword }
       );
 
       if (updateError) throw updateError;
 
       // Remove the used code
-      PasswordResetStore.remove(email);
+      PasswordResetStore.remove(cleanEmail);
 
       return res.status(200).json({ message: "Password reset successful. You can now login with your new password." });
     } catch (error) {
