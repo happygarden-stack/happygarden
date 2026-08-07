@@ -2,13 +2,21 @@ import { supabaseAdmin } from '../config/supabase.js';
 
 export const ReservationModel = {
   async getAll() {
-    const { data, error } = await supabaseAdmin
-      .from('reservations')
-      .select('*')
-      .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('reservations')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (error) throw error;
-    return data;
+      if (error) {
+        console.error('Supabase getAll reservations error:', error.message);
+        return [];
+      }
+      return data || [];
+    } catch (err) {
+      console.error('getAll reservations exception:', err);
+      return [];
+    }
   },
 
   async create(reservationData) {

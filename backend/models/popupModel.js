@@ -2,31 +2,48 @@ import { supabaseAdmin } from '../config/supabase.js';
 
 export const PopupModel = {
   async getAll() {
-    const { data, error } = await supabaseAdmin
-      .from('popups')
-      .select('*')
-      .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('popups')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (error) throw error;
-    return data;
+      if (error) {
+        console.error('Supabase getAll popups error:', error.message);
+        return [];
+      }
+      return data || [];
+    } catch (err) {
+      console.error('getAll popups exception:', err);
+      return [];
+    }
   },
 
   // Returns published popups whose active window includes "now".
   // active_from/active_until are optional; a null bound is treated as unbounded.
   async getActive() {
-    const nowIso = new Date().toISOString();
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('popups')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false });
 
-    let query = supabaseAdmin
-      .from('popups')
-      .select('*')
-      .eq('published', true)
-      .or(`active_from.is.null,active_from.lte.${nowIso}`)
-      .or(`active_until.is.null,active_until.gte.${nowIso}`)
-      .order('created_at', { ascending: false });
+      if (error) {
+        console.error('Supabase getActive popups error:', error.message);
+        return [];
+      }
 
-    const { data, error } = await query;
-    if (error) throw error;
-    return data;
+      const now = new Date();
+      return (data || []).filter(p => {
+        if (p.active_from && new Date(p.active_from) > now) return false;
+        if (p.active_until && new Date(p.active_until) < now) return false;
+        return true;
+      });
+    } catch (err) {
+      console.error('getActive popups exception:', err);
+      return [];
+    }
   },
 
   async getById(id) {
