@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { apiClient } from '../../utils/api';
+import { slugify } from '../../utils/slug';
 
 // Helper: convert a datetime-local input value <-> ISO string for the API.
 const toInputValue = (isoString) => {
@@ -18,6 +19,7 @@ const isExpired = (popup) => {
 
 export default function Popups() {
     const [popups, setPopups] = useState([]);
+    const [parties, setParties] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
@@ -35,10 +37,46 @@ export default function Popups() {
         try {
             const data = await apiClient.getPopups(token);
             setPopups(Array.isArray(data) ? data : (data.popups || []));
+
+            const partiesData = await apiClient.getParties().catch(() => []);
+            setParties(Array.isArray(partiesData) ? partiesData : (partiesData.parties || []));
         } catch (err) {
             setError(err.message || 'Failed to load popups');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handlePartySelect = (e) => {
+        const partyId = e.target.value;
+        if (!partyId) return;
+        const selected = parties.find((p) => String(p.id) === String(partyId));
+        if (!selected) return;
+
+        const title = selected.title_en || selected.title_de || selected.eventName || '';
+        const partySlug = selected.slug || slugify(title, selected.id);
+
+        let activeUntilIso = '';
+        if (selected.event_date || selected.date) {
+            const dateStr = selected.event_date || selected.date;
+            const parsed = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T23:59:59`);
+            if (!isNaN(parsed.getTime())) {
+                activeUntilIso = toInputValue(parsed.toISOString());
+            }
+        }
+
+        setForm((prev) => ({
+            ...prev,
+            title: prev.title || title,
+            description: prev.description || selected.special_offers || selected.description_en || selected.location || '',
+            link_url: `/parties/${partySlug}`,
+            media_url: prev.media_url || selected.media_url || '',
+            media_type: prev.media_type || selected.media_type || '',
+            active_until: prev.active_until || activeUntilIso
+        }));
+
+        if (selected.media_url && !mediaPreview) {
+            setMediaPreview(selected.media_url);
         }
     };
 
@@ -264,6 +302,27 @@ export default function Popups() {
                     {error && <div className="mb-4 rounded-2xl bg-red-500/10 border border-red-500/20 p-4 text-red-200">{error}</div>}
 
                     <form onSubmit={handleSubmit} className="space-y-4">
+                        {parties.length > 0 && (
+                            <div className="p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/20">
+                                <label className="block text-xs font-semibold uppercase tracking-widest text-yellow-400 mb-2">Import from Party (Optional)</label>
+                                <select
+                                    onChange={handlePartySelect}
+                                    defaultValue=""
+                                    className="w-full rounded-xl border border-gray-700 bg-gray-900 text-white px-4 py-2 text-sm outline-none cursor-pointer"
+                                >
+                                    <option value="">-- Choose a Party to auto-fill Link & Details --</option>
+                                    {parties.map((party) => {
+                                        const partyTitle = party.title_en || party.title_de;
+                                        const partySlug = party.slug || slugify(partyTitle, party.id);
+                                        return (
+                                            <option key={party.id} value={party.id}>
+                                                {partyTitle} (/parties/{partySlug})
+                                            </option>
+                                        );
+                                    })}
+                                </select>
+                            </div>
+                        )}
                         <div>
                             <label className="block text-sm text-gray-300 mb-2">Popup Title</label>
                             <input name="title" value={form.title} onChange={handleChange} className="w-full rounded-3xl border border-gray-800 bg-black/70 px-4 py-3 text-white outline-none" placeholder="Halloween Sauna Night" />

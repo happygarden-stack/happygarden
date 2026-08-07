@@ -263,10 +263,29 @@ export default function Parties() {
                                     <tr><td colSpan="4" className="p-5 text-gray-400">Loading...</td></tr>
                                 ) : parties.length === 0 ? (
                                     <tr><td colSpan="4" className="p-5 text-gray-400">No parties available.</td></tr>
-                                ) : parties.map((party) => (
-                                    <tr key={party.id} className="border-t border-yellow-500/10 hover:bg-[#1b1b1b]">
-                                        <td className="p-5 text-white">{party.title_en || party.title_de}</td>
-                                        <td className="p-5 text-gray-300">{party.event_date || party.date}</td>
+                                ) : parties.map((party) => {
+                                    const partySlug = party.slug || slugify(party.title_en || party.title_de, party.id);
+                                    return (
+                                        <tr key={party.id} className="border-t border-yellow-500/10 hover:bg-[#1b1b1b]">
+                                            <td className="p-5 text-white">
+                                                <div className="font-semibold">{party.title_en || party.title_de}</div>
+                                                <div className="text-xs text-yellow-400/80 mt-1 flex items-center gap-2">
+                                                    <span>/parties/{partySlug}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const fullUrl = `${window.location.origin}/parties/${partySlug}`;
+                                                            navigator.clipboard.writeText(fullUrl);
+                                                            setMessage(`Copied link to clipboard: ${fullUrl}`);
+                                                        }}
+                                                        className="text-[10px] bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 px-2 py-0.5 rounded transition"
+                                                        title="Copy full URL"
+                                                    >
+                                                        Copy Link
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td className="p-5 text-gray-300">{party.event_date || party.date}</td>
                                         <td className="p-5">
                                             <span className={`px-4 py-1 rounded-full text-sm ${party.published ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
                                                 {party.published ? 'Published' : 'Draft'}
@@ -280,9 +299,9 @@ export default function Parties() {
                                                 <button onClick={() => handleEdit(party)} title="Edit Party" className="p-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white"><FiEdit2 size={16} /></button>
                                                 <button onClick={() => handleDelete(party.id)} title="Delete Party" className="p-2 rounded-lg bg-red-500 hover:bg-red-600 text-white"><FiTrash2 size={16} /></button>
                                             </div>
-                                        </td>
-                                    </tr>
-                                ))}
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
