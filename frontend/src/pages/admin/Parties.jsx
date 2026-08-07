@@ -168,6 +168,15 @@ export default function Parties() {
         const title = party.title_en || party.title_de || party.eventName;
         if (!confirm(`Create a site-wide popup announcement for "${title}"?`)) return;
 
+        const eventDateStr = party.event_date || party.date;
+        let activeUntilIso = null;
+        if (eventDateStr) {
+            const parsedDate = new Date(eventDateStr.includes('T') ? eventDateStr : `${eventDateStr}T23:59:59`);
+            if (!isNaN(parsedDate.getTime())) {
+                activeUntilIso = parsedDate.toISOString();
+            }
+        }
+
         try {
             await apiClient.createPopup({
                 title_en: title,
@@ -177,6 +186,7 @@ export default function Parties() {
                 link_url: '/parties',
                 media_url: party.media_url || null,
                 media_type: party.media_type || null,
+                active_until: activeUntilIso,
                 published: true
             }, token);
 
