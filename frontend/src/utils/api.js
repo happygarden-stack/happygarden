@@ -33,15 +33,10 @@ export const apiClient = {
         data = null;
       }
 
-      // If we sent a token and the server rejected it as unauthorized, the
-      // session is stale/expired. Clear it and send the user back to login
-      // instead of leaving every admin page silently broken.
-      if (response.status === 401 && token) {
+      // Clear stale token if a protected request fails with 401
+      if (response.status === 401 && token && !endpoint.startsWith('/auth/')) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-          window.location.href = '/login';
-        }
       }
 
       if (!response.ok) {

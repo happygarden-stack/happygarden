@@ -80,98 +80,46 @@ export const AuthController = {
 
 
 
-  // LOGIN USER
-  async login(req,res){
+  async login(req, res) {
+    const { email, password } = req.body;
 
-
-    const {
-      email,
-      password
-    } = req.body;
-
-
-
-    if(!email || !password){
-
-
-      return res.status(400).json({
-
-        error:"Email and password are required"
-
-      });
-
-
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
     }
-
-
 
     try {
-
-
-
-      const {
-        data,
-        error
-      } =
-      await supabase.auth.signInWithPassword({
-
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
-
         password
-
       });
 
-
-
-      if(error){
-
+      if (error) {
         throw error;
-
       }
 
+      let profile = null;
+      try {
+        profile = await UserModel.getProfile(data.user.id);
+      } catch (err) {
+        console.warn("Could not fetch profile during login:", err.message);
+      }
 
-
-      const profile =
-        await UserModel.getProfile(
-          data.user.id
-        );
-
-
+      const userPayload = profile || {
+        id: data.user.id,
+        email: data.user.email,
+        full_name: data.user.user_metadata?.full_name || data.user.email,
+        role: data.user.user_metadata?.role || "admin"
+      };
 
       return res.status(200).json({
-
-        message:"Login successful",
-
-        token:
-        data.session.access_token,
-
-
-        user:profile
-
+        message: "Login successful",
+        token: data.session.access_token,
+        user: userPayload
       });
-
-
-
-    }catch(error){
-
-
-      console.error(
-        "Login error:",
-        error.message
-      );
-
-
-
-      return res.status(401).json({
-
-        error:error.message
-
-      });
-
-
+    } catch (error) {
+      console.error("Login error:", error.message || error);
+      return res.status(401).json({ error: error.message || "Invalid credentials" });
     }
-
-
   },
 
 

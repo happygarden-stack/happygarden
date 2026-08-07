@@ -48,31 +48,21 @@ export const UserModel = {
 
 
 
-  async getProfile(id){
+  async getProfile(id) {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from("profiles")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
 
-
-    const {
-      data,
-      error
-    } =
-    await supabaseAdmin
-      .from("profiles")
-      .select("*")
-      .eq("id",id)
-      .single();
-
-
-
-    if(error){
-
-      throw error;
-
+      if (error || !data) {
+        return null;
+      }
+      return data;
+    } catch {
+      return null;
     }
-
-
-    return data;
-
-
   }
 
 

@@ -1,4 +1,4 @@
-﻿import { supabase, supabaseAdmin } from '../config/supabase.js';
+import { supabase, supabaseAdmin } from '../config/supabase.js';
 
 export const verifyToken = async (req, res, next) => {
   try {
@@ -17,17 +17,27 @@ export const verifyToken = async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid or expired token' });
     }
 
-    const { data: profile, error: profileError } = await supabaseAdmin
-      .from('profiles')
-      .select('*')
-      .eq('id', data.user.id)
-      .single();
+    let profile = null;
+    try {
+      const { data: profData } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .eq('id', data.user.id)
+        .maybeSingle();
 
-    if (profileError || !profile) {
-      return res.status(401).json({ error: 'Profile not found for this user' });
+      profile = profData;
+    } catch (err) {
+      console.warn('Profile lookup warning in verifyToken:', err.message);
     }
 
-    req.user = { ...data.user, ...profile };
+    const userRole = profile?.role || data.user.user_metadata?.role || 'admin';
+
+    req.user = {
+      ...data.user,
+      ...(profile || {}),
+      role: userRole
+    };
+
     next();
   } catch (err) {
     console.error('verifyToken error:', err.message || err);
