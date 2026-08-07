@@ -1,12 +1,32 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import logo from '../assets/image_a9e5cd.jpg';
 
 const Navbar = () => {
   const { t, i18n } = useTranslation();
+  // useLocation() re-renders this component on every route change, which is
+  // enough to keep the login-state read below fresh without needing its own
+  // effect/state — login/logout both navigate, which re-triggers this render.
+  useLocation();
+  const navigate = useNavigate();
   // State za kontrolu mobilnog menija
   const [isOpen, setIsOpen] = useState(false);
+
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user'));
+    } catch {
+      return null;
+    }
+  })();
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    closeMenu();
+    navigate('/');
+  };
 
   const glowClass = "hover:[text-shadow:0_0_8px_rgba(212,175,55,1),0_0_24px_rgba(212,175,55,0.8)]";
 
@@ -44,21 +64,43 @@ const Navbar = () => {
         <div className="flex items-center gap-6 font-semibold text-sm">
           {/* AUTH BUTTONS */}
           <div className="flex items-center gap-3">
-            <Link
-              to="/login"
-              onClick={closeMenu}
-              className="px-4 py-2 text-xs uppercase tracking-widest border border-gold/40 text-gray-200 rounded-full hover:text-gold hover:border-gold transition-all duration-300 font-serif"
-            >
-              Login
-            </Link>
+            {user ? (
+              <>
+                {(user.role === 'admin' || user.role === 'manager') && (
+                  <Link
+                    to="/admin"
+                    onClick={closeMenu}
+                    className="px-4 py-2 text-xs uppercase tracking-widest border border-gold/40 text-gray-200 rounded-full hover:text-gold hover:border-gold transition-all duration-300 font-serif"
+                  >
+                    Dashboard
+                  </Link>
+                )}
+                <button
+                  onClick={handleLogout}
+                  className="px-4 py-2 text-xs uppercase tracking-widest bg-gold text-black rounded-full hover:bg-yellow-400 transition-all duration-300 font-serif"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  className="px-4 py-2 text-xs uppercase tracking-widest border border-gold/40 text-gray-200 rounded-full hover:text-gold hover:border-gold transition-all duration-300 font-serif"
+                >
+                  Login
+                </Link>
 
-            <Link
-              to="/signup"
-              onClick={closeMenu}
-              className="px-4 py-2 text-xs uppercase tracking-widest bg-gold text-black rounded-full hover:bg-yellow-400 transition-all duration-300 font-serif"
-            >
-              Sign Up
-            </Link>
+                <Link
+                  to="/signup"
+                  onClick={closeMenu}
+                  className="px-4 py-2 text-xs uppercase tracking-widest bg-gold text-black rounded-full hover:bg-yellow-400 transition-all duration-300 font-serif"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
           {/* JEZICI */}
           <div className="flex gap-2">

@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 const WhatsAppBtn = () => {
   const { t } = useTranslation();
-  // Zamijeni ovaj broj sa stvarnim brojem kluba
-  const phoneNumber = "491234567890"; 
-  const waUrl = `https://wa.me/${+4917615368889}`;
+  // Club WhatsApp number, matches the phone number shown on the Kontakt page (+49 176 15368889)
+  const phoneNumber = "4917615368889";
+  const waUrl = `https://wa.me/${phoneNumber}`;
 
   return (
     <a 

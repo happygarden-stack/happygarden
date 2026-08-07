@@ -22,10 +22,30 @@ export const apiClient = {
 
     try {
       const response = await fetch(`${API_URL}${endpoint}`, config);
-      const data = await response.json();
+
+      // Parse the body defensively — a proxy/host error (e.g. a cold-start
+      // 502 from Render) can return an HTML page instead of JSON, which
+      // would otherwise surface as a confusing "Unexpected token" error.
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      // If we sent a token and the server rejected it as unauthorized, the
+      // session is stale/expired. Clear it and send the user back to login
+      // instead of leaving every admin page silently broken.
+      if (response.status === 401 && token) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || 'Something went wrong');
+        throw new Error((data && data.error) || `Request failed (${response.status})`);
       }
 
       return data;
@@ -112,6 +132,64 @@ export const apiClient = {
     return this.request('/parties/reserve', {
       method: 'POST',
       body: JSON.stringify(reservationData)
+    });
+  },
+
+  // Popup endpoints
+  async getActivePopups() {
+    return this.request('/popups/active', {
+      method: 'GET'
+    });
+  },
+
+  async getPopups(token) {
+    return this.request('/popups', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+  },
+
+  async uploadPopupMedia(file, token) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.request('/popups/upload-media', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: formData
+    });
+  },
+
+  async createPopup(popupData, token) {
+    return this.request('/popups', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(popupData)
+    });
+  },
+
+  async updatePopup(id, popupData, token) {
+    return this.request(`/popups/${id}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(popupData)
+    });
+  },
+
+  async deletePopup(id, token) {
+    return this.request(`/popups/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
     });
   },
 

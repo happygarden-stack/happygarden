@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import authRoutes from "./routes/authRoutes.js";
 import partyRoutes from "./routes/partyRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import popupRoutes from "./routes/popupRoutes.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
 
@@ -19,6 +20,12 @@ dns.lookup("smtp.gmail.com", { all: true }, (err, addresses) => {
 dotenv.config();
 
 const app = express();
+
+// Trust the first proxy hop (Render, or any host behind a load balancer) so
+// req.ip resolves the real client IP from X-Forwarded-For instead of the
+// proxy's own address — needed for the reservation endpoint's per-IP rate
+// limiting to actually distinguish between visitors.
+app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 5000;
 
@@ -82,6 +89,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/parties", partyRoutes);
 
 app.use("/api/admin", adminRoutes);
+
+app.use("/api/popups", popupRoutes);
 
 
 

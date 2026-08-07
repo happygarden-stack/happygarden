@@ -32,7 +32,19 @@ const Parties = () => {
     apiClient.getParties()
       .then(data => {
         if (active) {
-          const list = Array.isArray(data) ? data.filter((party) => party.published !== false) : [];
+          // Hide past events (they'd otherwise stay listed — and bookable —
+          // indefinitely unless manually unpublished) and show soonest first.
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const list = Array.isArray(data)
+            ? data
+                .filter((party) => party.published !== false)
+                .filter((party) => (party.event_date || party.date || '') >= todayStr)
+                .sort((a, b) => {
+                  const dateA = a.event_date || a.date || '';
+                  const dateB = b.event_date || b.date || '';
+                  return dateA.localeCompare(dateB);
+                })
+            : [];
           setParties(list.map(normalizeParty));
           setLoading(false);
         }
@@ -146,12 +158,12 @@ const Parties = () => {
                     {party.media_url ? (() => {
                       const isVideo = (party.media_type && party.media_type.startsWith('video')) || (party.media_url && /\.(mp4|webm|ogg)$/i.test(party.media_url));
                       return isVideo ? (
-                        <video src={party.media_url} className="w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 ease-out" controls />
+                        <video src={party.media_url} className="w-full h-full object-contain opacity-75 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 ease-out" controls />
                       ) : (
                         <img
                           src={party.media_url}
                           alt={party.title[currentLang]}
-                          className="w-full h-full object-cover opacity-75 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 ease-out"
+                          className="w-full h-full object-contain opacity-75 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 ease-out"
                         />
                       );
                     })() : (

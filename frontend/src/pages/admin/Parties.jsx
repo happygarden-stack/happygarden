@@ -15,10 +15,6 @@ export default function Parties() {
     });
     const token = localStorage.getItem('token');
 
-    useEffect(() => {
-        load();
-    }, []);
-
     const load = async () => {
         setLoading(true);
         setError('');
@@ -31,6 +27,11 @@ export default function Parties() {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- standard fetch-on-mount pattern
+        load();
+    }, []);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -348,7 +349,7 @@ export default function Parties() {
                                         <video
                                             src={bannerPreview || form.media_url}
                                             controls
-                                            className="h-48 w-full rounded-3xl object-cover"
+                                            className="max-h-96 w-full rounded-3xl object-contain bg-black"
                                         />
 
                                     ) : (
@@ -357,7 +358,7 @@ export default function Parties() {
                                         <img
                                             src={bannerPreview || form.media_url}
                                             alt="Media preview"
-                                            className="h-48 w-full rounded-3xl object-cover"
+                                            className="max-h-96 w-full rounded-3xl object-contain bg-black"
                                         />
 
                                     )

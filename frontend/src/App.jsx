@@ -1,8 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppBtn from './components/WhatsAppBtn';
+import PromoPopup from './components/PromoPopup';
 import Home from './pages/Home';
 import Preise from './pages/Preise';
 import Club from './pages/Club';
@@ -16,12 +17,21 @@ import Parties from './pages/Parties';
 import Admin from './pages/Admin';
 import Dashboard from './pages/admin/Dashboard';
 import ManageParties from './pages/admin/Parties';
+import ManagePopups from './pages/admin/Popups';
 import Users from './pages/admin/Users';
 import Settings from './pages/admin/Settings';
 import AdminRoute from './components/AdminRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
+
+// Popup is disabled on /admin/* routes so it never covers the admin dashboard.
+function SitePromoPopup() {
+  const location = useLocation();
+  if (location.pathname.startsWith('/admin')) return null;
+  return <PromoPopup />;
+}
+
 function App() {
   return (
     <Router>
@@ -29,6 +39,7 @@ function App() {
         {/* Globalni Header/Navigacija */}
         <Navbar />
         <ScrollToTop />
+        <SitePromoPopup />
 
         {/* Glavni sadržaj stranica */}
         <main className="flex-grow">
@@ -56,6 +67,7 @@ function App() {
             >
               <Route index element={<Dashboard />} />
               <Route path="parties" element={<ManageParties />} />
+              <Route path="popups" element={<ManagePopups />} />
               <Route path="users" element={<Users />} />
               <Route path="settings" element={<Settings />} />
             </Route>

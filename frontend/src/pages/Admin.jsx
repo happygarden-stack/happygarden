@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { FiLayout, FiCalendar, FiUsers, FiSettings, FiLogOut, FiBell } from 'react-icons/fi';
+import { FiLayout, FiCalendar, FiUsers, FiSettings, FiLogOut, FiBell, FiMessageSquare } from 'react-icons/fi';
 
 export default function Admin() {
   const location = useLocation();
@@ -10,6 +10,7 @@ export default function Admin() {
   const menu = [
     { name: 'Dashboard', icon: FiLayout, path: '/admin' },
     { name: 'Manage Parties', icon: FiCalendar, path: '/admin/parties' },
+    { name: 'Manage Popups', icon: FiMessageSquare, path: '/admin/popups' },
     { name: 'Users', icon: FiUsers, path: '/admin/users' },
     { name: 'Settings', icon: FiSettings, path: '/admin/settings' }
   ];

@@ -54,7 +54,26 @@ export const AdminController = {
   async updateUser(req, res) {
     try {
       const { id } = req.params;
-      const updates = req.body;
+
+      // Whitelist updatable fields only — never spread raw req.body into the
+      // update, which would let a client overwrite id/created_at/etc. via an
+      // unexpected or malicious field in the payload.
+      const allowedFields = ['full_name', 'email', 'role'];
+      const updates = {};
+      for (const field of allowedFields) {
+        if (typeof req.body[field] !== 'undefined') {
+          updates[field] = req.body[field];
+        }
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'No valid fields provided to update' });
+      }
+
+      if (updates.role && !['admin', 'manager', 'user'].includes(updates.role)) {
+        return res.status(400).json({ error: 'Invalid role' });
+      }
+
       const { data, error } = await supabaseAdmin.from('profiles').update(updates).eq('id', id).select().single();
       if (error) throw error;
       return res.status(200).json({ user: data });

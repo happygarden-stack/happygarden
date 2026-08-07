@@ -1,5 +1,18 @@
 import nodemailer from 'nodemailer';
 
+// Escape user-supplied values before interpolating them into HTML email
+// bodies, so a guest submitting e.g. a name containing "<script>" can't
+// inject markup into the notification email the admin opens.
+function escapeHtml(value) {
+  if (value === null || typeof value === 'undefined') return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * Try to send an email through multiple SMTP configurations.
  * Render's cloud servers may block some ports, so we try several.
@@ -69,11 +82,11 @@ export async function sendReservationNotification(reservation) {
         <div style="background-color: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #2d6a4f;">
           <h2 style="color: #2d6a4f; margin-top: 0;">📋 New Reservation</h2>
           <table style="width: 100%; border-collapse: collapse;">
-            <tr><td style="padding: 8px 0; color: #666; width: 120px;"><strong>Party:</strong></td><td style="padding: 8px 0;">${reservation.party_title}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;"><strong>Name:</strong></td><td style="padding: 8px 0;">${reservation.name}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;"><strong>Email:</strong></td><td style="padding: 8px 0;"><a href="mailto:${reservation.email}">${reservation.email}</a></td></tr>
-            <tr><td style="padding: 8px 0; color: #666;"><strong>Phone:</strong></td><td style="padding: 8px 0;">${reservation.phone || 'Not provided'}</td></tr>
-            <tr><td style="padding: 8px 0; color: #666;"><strong>Guests:</strong></td><td style="padding: 8px 0;">${reservation.guests}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666; width: 120px;"><strong>Party:</strong></td><td style="padding: 8px 0;">${escapeHtml(reservation.party_title)}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;"><strong>Name:</strong></td><td style="padding: 8px 0;">${escapeHtml(reservation.name)}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;"><strong>Email:</strong></td><td style="padding: 8px 0;"><a href="mailto:${escapeHtml(reservation.email)}">${escapeHtml(reservation.email)}</a></td></tr>
+            <tr><td style="padding: 8px 0; color: #666;"><strong>Phone:</strong></td><td style="padding: 8px 0;">${escapeHtml(reservation.phone) || 'Not provided'}</td></tr>
+            <tr><td style="padding: 8px 0; color: #666;"><strong>Guests:</strong></td><td style="padding: 8px 0;">${escapeHtml(reservation.guests)}</td></tr>
             <tr><td style="padding: 8px 0; color: #666;"><strong>Time:</strong></td><td style="padding: 8px 0;">${new Date(reservation.created_at).toLocaleString()}</td></tr>
           </table>
         </div>

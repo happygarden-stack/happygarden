@@ -21,11 +21,22 @@ const Home = () => {
       .then((data) => {
         if (!active) return;
 
-        const publishedParties = Array.isArray(data)
-          ? data.filter((party) => party.published !== false)
+        // Only show parties that are published AND haven't already happened,
+        // soonest first, so the homepage never surfaces a past event ahead
+        // of a genuinely upcoming one.
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const upcomingParties = Array.isArray(data)
+          ? data
+              .filter((party) => party.published !== false)
+              .filter((party) => (party.event_date || party.date || '') >= todayStr)
+              .sort((a, b) => {
+                const dateA = a.event_date || a.date || '';
+                const dateB = b.event_date || b.date || '';
+                return dateA.localeCompare(dateB);
+              })
           : [];
 
-        setParties(publishedParties);
+        setParties(upcomingParties);
         setLoading(false);
       })
       .catch((err) => {
