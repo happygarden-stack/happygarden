@@ -280,7 +280,7 @@ const Parties = () => {
                         onClick={() => handleSelectParty(party.title[currentLang])}
                         className="w-full py-4 bg-transparent border border-gold/40 text-gold font-sans font-bold text-xs tracking-widest uppercase rounded-full hover:bg-gold hover:text-black hover:border-gold transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.05)] hover:shadow-[0_0_25px_rgba(212,175,55,0.2)]"
                       >
-                        {t('btn_details', 'DETAILS')} & {t('register_title')}
+                        {t('btn_details', 'DETAILS')} &amp; {t('register_title')}
                       </button>
                     </div>
                   </div>

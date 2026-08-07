@@ -299,7 +299,8 @@ export default function Parties() {
                                                 <button onClick={() => handleEdit(party)} title="Edit Party" className="p-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white"><FiEdit2 size={16} /></button>
                                                 <button onClick={() => handleDelete(party.id)} title="Delete Party" className="p-2 rounded-lg bg-red-500 hover:bg-red-600 text-white"><FiTrash2 size={16} /></button>
                                             </div>
-                                        </tr>
+                                        </td>
+                                    </tr>
                                     );
                                 })}
                             </tbody>
