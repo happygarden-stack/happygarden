@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FiPlus, FiEdit2, FiTrash2, FiBell } from 'react-icons/fi';
 import { apiClient } from '../../utils/api';
+import { slugify } from '../../utils/slug';
 
 export default function Parties() {
     const [parties, setParties] = useState([]);
@@ -177,13 +178,15 @@ export default function Parties() {
             }
         }
 
+        const partySlug = party.slug || slugify(title, party.id);
+
         try {
             await apiClient.createPopup({
                 title_en: title,
                 title_de: party.title_de || title,
                 description_en: party.special_offers || party.description_en || party.location || '',
                 description_de: party.special_offers || party.description_de || party.location || '',
-                link_url: '/parties',
+                link_url: `/parties/${partySlug}`,
                 media_url: party.media_url || null,
                 media_type: party.media_type || null,
                 active_until: activeUntilIso,

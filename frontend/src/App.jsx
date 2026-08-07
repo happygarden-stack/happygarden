@@ -57,6 +57,7 @@ function App() {
             <Route path="/datenschutz" element={<Datenschutz />} />
             <Route path="/facilities" element={<Facilities />} />
             <Route path="/parties" element={<Parties />} />
+            <Route path="/parties/:slug" element={<Parties />} />
             <Route
               path="/admin"
               element={

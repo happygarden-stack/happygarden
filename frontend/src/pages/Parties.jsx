@@ -1,22 +1,26 @@
 import { useState, useEffect } from 'react';
+import { useParams } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, MapPin } from 'lucide-react';
 import { apiClient } from '../utils/api';
+import { slugify } from '../utils/slug';
 import bgImage from '../assets/gal2.webp';
 
 const normalizeParty = (party) => {
-  if (party.title && typeof party.title === 'object') {
-    return party;
-  }
+  const titleDe = party.title_de || (typeof party.title === 'object' ? party.title?.de : '') || '';
+  const titleEn = party.title_en || (typeof party.title === 'object' ? party.title?.en : '') || '';
+  const computedSlug = party.slug || slugify(titleEn || titleDe, party.id);
+
   return {
     ...party,
+    computedSlug,
     title: {
-      de: party.title_de || '',
-      en: party.title_en || ''
+      de: titleDe,
+      en: titleEn
     },
     description: {
-      de: party.description_de || '',
-      en: party.description_en || ''
+      de: party.description_de || (typeof party.description === 'object' ? party.description?.de : '') || '',
+      en: party.description_en || (typeof party.description === 'object' ? party.description?.en : '') || ''
     }
   };
 };
@@ -65,8 +69,29 @@ const Parties = () => {
           setLoading(false);
         }
       });
-    return () => { active = false; };
-  }, []);
+  const params = useParams();
+
+  useEffect(() => {
+    if (params.slug && parties.length > 0) {
+      const targetSlug = params.slug.toLowerCase();
+      const match = parties.find(
+        (p) =>
+          p.computedSlug === targetSlug ||
+          slugify(p.title?.en, p.id) === targetSlug ||
+          slugify(p.title?.de, p.id) === targetSlug ||
+          String(p.id) === targetSlug
+      );
+
+      if (match) {
+        const partyTitleText = match.title[currentLang] || match.title.en || match.title.de;
+        setFormData((prev) => ({ ...prev, partyId: partyTitleText }));
+
+        setTimeout(() => {
+          document.getElementById(`party-${match.computedSlug}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 150);
+      }
+    }
+  }, [params.slug, parties, currentLang]);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -157,11 +182,22 @@ const Parties = () => {
                 {t('parties_no_events')}
               </div>
             ) : (
-              parties.map((party) => (
-                <div
-                  key={party.id}
-                  className="relative overflow-hidden rounded-3xl border border-gold/15 bg-gradient-to-b from-neutral-900/80 to-black/95 backdrop-blur-md hover:border-gold/45 hover:shadow-[0_0_35px_rgba(212,175,55,0.15)] transition-all duration-500 group flex flex-col justify-between "
-                >
+              parties.map((party) => {
+                const isSelected = params.slug && (
+                  params.slug.toLowerCase() === party.computedSlug ||
+                  params.slug.toLowerCase() === String(party.id)
+                );
+
+                return (
+                  <div
+                    key={party.id}
+                    id={`party-${party.computedSlug}`}
+                    className={`relative overflow-hidden rounded-3xl border transition-all duration-500 group flex flex-col justify-between ${
+                      isSelected
+                        ? 'border-gold shadow-[0_0_45px_rgba(212,175,55,0.35)] ring-2 ring-gold/50 bg-neutral-900'
+                        : 'border-gold/15 bg-gradient-to-b from-neutral-900/80 to-black/95 hover:border-gold/45 hover:shadow-[0_0_35px_rgba(212,175,55,0.15)]'
+                    }`}
+                  >
                   {/* Media Wrapper */}
                   <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-gold/15 bg-neutral-950">
                     {party.media_url ? (() => {
@@ -248,8 +284,8 @@ const Parties = () => {
                       </button>
                     </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 

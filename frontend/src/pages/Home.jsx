@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Clock, MapPin } from "lucide-react";
 import { apiClient } from "../utils/api";
+import { slugify } from "../utils/slug";
 import heroVideo from "../assets/hero-video.mp4";
 
 const Home = () => {
@@ -290,7 +291,7 @@ const Home = () => {
                       </div>
 
                       <Link
-                        to="/parties"
+                        to={`/parties/${party.slug || slugify(title, party.id)}`}
                         className="w-full py-4 text-center bg-transparent border border-gold/40 text-gold font-sans font-bold text-xs tracking-widest uppercase rounded-full hover:bg-gold hover:text-black hover:border-gold transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.05)] hover:shadow-[0_0_25px_rgba(212,175,55,0.2)]"
                       >
                         {t("btn_details", "DETAILS")}
