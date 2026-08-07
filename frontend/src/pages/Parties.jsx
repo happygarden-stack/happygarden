@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Clock, MapPin } from 'lucide-react';
 import { apiClient } from '../utils/api';
@@ -28,8 +28,17 @@ const normalizeParty = (party) => {
 const Parties = () => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language === 'en' ? 'en' : 'de';
+  const params = useParams();
   const [parties, setParties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    partyId: '',
+    guests: '1'
+  });
+  const [status, setStatus] = useState({ success: false, error: false, loading: false });
 
   useEffect(() => {
     let active = true;
@@ -69,7 +78,8 @@ const Parties = () => {
           setLoading(false);
         }
       });
-  const params = useParams();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (params.slug && parties.length > 0) {
@@ -84,6 +94,7 @@ const Parties = () => {
 
       if (match) {
         const partyTitleText = match.title[currentLang] || match.title.en || match.title.de;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing form selection to the URL slug is the intended effect
         setFormData((prev) => ({ ...prev, partyId: partyTitleText }));
 
         setTimeout(() => {
@@ -92,15 +103,6 @@ const Parties = () => {
       }
     }
   }, [params.slug, parties, currentLang]);
-
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    partyId: '',
-    guests: '1'
-  });
-  const [status, setStatus] = useState({ success: false, error: false, loading: false });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
