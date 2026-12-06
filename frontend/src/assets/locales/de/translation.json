@@ -179,5 +179,11 @@
   "register_select_default": "-- Bitte eine Party wählen --",
   "home_parties_title": "Parties & Events",
   "home_parties_subtitle": "Erleben Sie exklusive Themennächte und einzigartige Events im Happy Garden.",
-  "btn_view_all_parties": "ALLE PARTIES & EVENTS"
+  "btn_view_all_parties": "ALLE PARTIES & EVENTS",
+  "dispute_image_placeholder": "Foto hier einfügen",
+  "dispute_image_placeholder_alt": "Platzhalter für ein Foto",
+  "dispute_notice_label": "Öffentliche Stellungnahme",
+  "dispute_notice_title": "Hinweis zu einem offenen Zahlungsstreit",
+  "dispute_notice_text": "Nach unserer Dokumentation besteht ein ungelöster Streit über offene Rechnungen. Die Angelegenheit wird über die dafür vorgesehenen rechtlichen und geschäftlichen Wege verfolgt.",
+  "dispute_notice_disclaimer": "Bitte veröffentlichen Sie nur überprüfbare Tatsachen, bewahren Sie Belege auf und ersetzen Sie diesen Platzhalter nur, wenn Sie die erforderlichen Rechte und Einwilligungen für das Bild besitzen. Eine strafrechtliche oder steuerrechtliche Bewertung sollte nur von einer zuständigen Behörde oder einem Gericht stammen."
 }

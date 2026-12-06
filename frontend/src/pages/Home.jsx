@@ -155,6 +155,35 @@ const Home = () => {
 
       </section>
 
+      {/* DOCUMENTED DISPUTE NOTICE */}
+      <section className="w-full py-20 px-4 md:px-12 bg-dark-surface border-y border-gold/10">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-[minmax(260px,0.8fr)_1.2fr] gap-10 items-center">
+          <div
+            className="min-h-[280px] flex items-center justify-center border border-dashed border-gold/40 bg-black/30 text-center p-8"
+            aria-label={t("dispute_image_placeholder_alt")}
+          >
+            <p className="text-gold/80 text-sm uppercase tracking-[0.2em]">
+              {t("dispute_image_placeholder")}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-gold text-xs uppercase tracking-[0.25em] mb-4">
+              {t("dispute_notice_label")}
+            </p>
+            <h2 className="text-3xl md:text-4xl font-serif text-white mb-6">
+              {t("dispute_notice_title")}
+            </h2>
+            <p className="text-gray-300 leading-relaxed mb-5">
+              {t("dispute_notice_text")}
+            </p>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              {t("dispute_notice_disclaimer")}
+            </p>
+          </div>
+        </div>
+      </section>
+
 
 
       {/* CARDS */}

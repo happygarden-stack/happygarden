@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import Suspended from './pages/Suspended.jsx';
 import './index.css';
+import './App.css';
 
 // Set to false to restore the site once the outstanding licence fees are paid.
 const SITE_SUSPENDED = true;

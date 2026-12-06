@@ -179,5 +179,11 @@
   "register_select_default": "-- Please select a party --",
   "home_parties_title": "Parties & Events",
   "home_parties_subtitle": "Experience exclusive theme nights and unique events at Happy Garden.",
-  "btn_view_all_parties": "ALL PARTIES & EVENTS"
+  "btn_view_all_parties": "ALL PARTIES & EVENTS",
+  "dispute_image_placeholder": "Insert photo here",
+  "dispute_image_placeholder_alt": "Photo placeholder",
+  "dispute_notice_label": "Public statement",
+  "dispute_notice_title": "Notice regarding an unresolved payment dispute",
+  "dispute_notice_text": "According to our records, an unresolved dispute exists concerning outstanding invoices. The matter is being pursued through the appropriate legal and business channels.",
+  "dispute_notice_disclaimer": "Publish only verifiable facts, retain supporting records, and replace this placeholder only if you have the necessary image rights and consent. Criminal or tax-law conclusions should come only from a competent authority or court."
 }
