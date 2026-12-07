@@ -5,7 +5,7 @@ import suspendImage from '../assets/suspend.png';
 
 function Suspended() {
   useEffect(() => {
-    document.title = 'Website gesperrt | Media Marketing LTD';
+    document.title = 'Website gesperrt ';
   }, []);
 
   return (
