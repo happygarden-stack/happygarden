@@ -33,14 +33,13 @@ function Suspended() {
 
           <span className="text-red-400 text-xs font-bold tracking-widest uppercase flex items-center gap-2">
             <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-            Website Suspended
-          </span>
+            Website gesperrt          </span>
         </header>
 
         {/* Main Heading */}
         <section className="mb-14">
           <p className="text-red-500 text-xs md:text-sm font-bold tracking-[0.35em] uppercase mb-5">
-            Important Public Notice
+            Wichtiger öffentlicher Hinweis
           </p>
 
           <h1 className="text-6xl sm:text-7xl md:text-9xl font-black uppercase tracking-[-0.07em] leading-[0.85]">
@@ -113,8 +112,7 @@ function Suspended() {
 
                 <div>
                   <p className="text-gray-500 text-[10px] uppercase tracking-[0.25em] mb-3">
-                    Responsible Company
-                  </p>
+                    Verantwortliches Unternehmen                  </p>
 
                   <h3 className="text-xl font-extrabold">
                     Media Marketing LTD
@@ -139,10 +137,9 @@ function Suspended() {
 
         {/* Footer */}
         <footer className="mt-16 pt-7 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-4 text-gray-600 text-xs">
-          <p>© {new Date().getFullYear()} Media Marketing LTD. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Media Marketing LTD. Alle Rechte vorbehalten.</p>
           <p className="uppercase tracking-[0.2em]">
-            Official Website Notice
-          </p>
+            Offizieller Website-Hinweis          </p>
         </footer>
 
       </div>
