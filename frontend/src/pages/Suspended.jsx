@@ -26,7 +26,7 @@ function Suspended() {
             <div>
               <p className="font-bold tracking-wider text-sm">MEDIA MARKETING LTD</p>
               <p className="text-gray-500 text-[10px] tracking-[0.2em] uppercase">
-                Official Statement
+                Offizielle Stellungnahme
               </p>
             </div>
           </div>
@@ -70,7 +70,7 @@ function Suspended() {
             <div className="absolute bottom-7 left-7 right-7">
               <div className="inline-flex items-center gap-2 bg-red-600 px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider">
                 <Lock size={14} />
-                Access Restricted
+                Zugang gesperrt
               </div>
             </div>
           </div>
@@ -90,9 +90,8 @@ function Suspended() {
                   </div>
 
                   <div>
-                    <p className="text-red-400 text-xs font-bold uppercase tracking-[0.2em]">
-                      Official Statement
-                    </p>
+                    <p className="text-red-400 text-base md:text-lg font-bold uppercase tracking-[0.5em]">
+                      Offizielle Stellungnahme                    </p>
                     <p className="text-gray-500 text-xs mt-1">
                       Media Marketing LTD
                     </p>
@@ -121,9 +120,7 @@ function Suspended() {
                     Media Marketing LTD
                   </h3>
 
-                  <p className="text-gray-500 text-sm mt-1">
-                    (ehemals AB Media Team)
-                  </p>
+
                 </div>
 
                 <a
