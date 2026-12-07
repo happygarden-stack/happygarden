@@ -24,7 +24,7 @@ function Suspended() {
               <ShieldAlert size={21} />
             </div>
             <div>
-              <p className="font-bold tracking-wider text-sm">MEDIA MARKETING LTD</p>
+              <p className="font-bold tracking-wider text-sm"></p>
               <p className="text-gray-500 text-[10px] tracking-[0.2em] uppercase">
                 Offizielle Stellungnahme
               </p>
@@ -91,9 +91,7 @@ function Suspended() {
                   <div>
                     <p className="text-red-400 text-base md:text-lg font-bold uppercase tracking-[0.5em]">
                       Offizielle Stellungnahme                    </p>
-                    <p className="text-gray-500 text-xs mt-1">
-                      Media Marketing LTD
-                    </p>
+
                   </div>
                 </div>
 
@@ -105,39 +103,13 @@ function Suspended() {
               </div>
             </div>
 
-            {/* Contact */}
-            <div className="mt-6 bg-[#141418] border border-white/10 rounded-2xl p-7 md:p-9">
 
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-
-                <div>
-                  <p className="text-gray-500 text-[10px] uppercase tracking-[0.25em] mb-3">
-                    Verantwortliches Unternehmen                  </p>
-
-                  <h3 className="text-xl font-extrabold">
-                    Media Marketing LTD
-                  </h3>
-
-
-                </div>
-
-                <a
-                  href="tel:+4920370907262"
-                  className="inline-flex items-center justify-center gap-3 px-6 py-4 bg-red-600 hover:bg-red-700 rounded-lg text-white font-bold text-sm transition-all duration-300"
-                >
-                  <Phone size={17} />
-                  +49 203 7090 7262
-                </a>
-
-              </div>
-            </div>
 
           </div>
         </section>
 
         {/* Footer */}
         <footer className="mt-16 pt-7 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-4 text-gray-600 text-xs">
-          <p>© {new Date().getFullYear()} Media Marketing LTD. Alle Rechte vorbehalten.</p>
           <p className="uppercase tracking-[0.2em]">
             Offizieller Website-Hinweis          </p>
         </footer>
